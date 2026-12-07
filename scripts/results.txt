@@ -1,0 +1,11 @@
+Quartile counterexample: deviation to 7/16 earns 33/128 vs 1/4.
+Continuous oracle: 64 rational hidden cells, width=1/1024, CDF deficit=1/8192, epsilon=1/524288; 52 preserve the sample transcript.
+Four-player witness: canonical entry payoff=2049/8192; stability lower bound on gain=13/524288 > 1/524288.
+Piecewise-quadratic best replies: 210 continuous-game profiles; paired regret is exactly 0 under uniform and 1/128 under the perturbation.
+Quantile surrogate: sharp interval discrepancy 1/8 for K=8, including open, closed and singleton intervals.
+One-vacancy exhaustive test: 107892 weighted profiles, 421362 individual best replies, 16 extremal instances.
+Alternating gaps 4,7: every vacancy has raw regret 1 for m=3..14; the off-support profile has regret 0 for m=5..14.
+m=5: sites=(0,4,11,15,22,26), weights=(2,1,1,1,1,2), PNE=(0,4,13,22,26), optimal supported regret=1/8.
+Co-location compression: 3630 complete unilateral vote-share menus preserved; observed tie multiplicities=[1, 2, 3, 4].
+Fixed-m arrangement: 81 vertices, 393 face signatures; independent 1/12 mesh agrees (m=2, R=4, delta=1).
+Binary-span test: R=1000000000000000003, 128 vertices, 2776 samples, certified regret 0.

@@ -1,0 +1,56 @@
+Sharp Query Complexity and Voter-Supported Regret in the Hotelling-Downs Model
+Yuanhongde Wang | ORCID 0009-0002-0915-1481
+Local preprint build | 2026-12-07 | PASS
+
+Manuscript
+  pdfTeX 1.40.25, TeX Live 2023/Debian, BibTeX 0.99d
+  cd paper && pdflatex -halt-on-error main.tex && bibtex main && pdflatex -halt-on-error main.tex && pdflatex -halt-on-error main.tex
+  All four commands exited 0. The release build produced 10 pages.
+  Errors 0, warnings 0, undefined references/citations 0, overfull/underfull boxes 0.
+  A separate build starting with only main.tex and references.bib also
+  converged without diagnostics in its final TeX log or BibTeX log.
+  The two PDFs have identical extracted text on every page.
+  PDF title, author, ORCID hyperlink and versioned arXiv hyperlink checked.
+
+Formal certificates
+  Lean 4.33.1, commit 819816b2e0a3bf405af45ae5c7af2491d8f5bee6
+  Mathlib revision 0df444a360eaa60ab8c11dca51a86af692955474
+  From the repository root, using the existing Lake project mounted read-only:
+  PATH="$HOME/.elan/bin:$PATH" lake --dir "$HOME/open-math-agents/.oma/formal-conjectures" env lean lean/HotellingDownsQueryComplexity.lean
+  Exit 0, warnings 0, sorry 0. All 16 theorem declarations were audited.
+  Each axiom list is exactly [propext, Classical.choice, Quot.sound].
+  lean/verification.log captures the checker output. A second run matched it.
+  Lean covers the rational estimates. The manuscript proves the general
+  equilibrium structure, measure transfer, and oracle transcript arguments.
+
+Exact numerical certificates
+  Python 3.12.3, standard library, rational arithmetic, assertions enabled
+  set -o pipefail
+  OPENBLAS_NUM_THREADS=1 python3 -B scripts/verify.py | diff -u scripts/results.txt -
+  Verifier exit 0. Diff exit 0, empty output. The checked-in transcript
+  also matches the original probe transcript byte-for-byte.
+  421,362 atomic best replies across 107,892 weighted vacancy profiles
+  210 continuous profiles with exact piecewise-quadratic best replies
+  64 hidden cells, 52 preserving the tested uniform transcript
+  3,630 unilateral share menus compared before and after compression
+  393 arrangement signatures, and 2,776 samples in the binary-span example
+
+Provenance and distribution
+  Source authors checked directly on https://arxiv.org/abs/2412.12523v2
+  Umang Bhaskar and Soumyajit Pyne, v2 dated 2026-11-27, accepted at ACM EC 2026.
+  The read-only probe supplied the report, verifier and reference transcript.
+  Its report SHA-256 is 5a15c11af536c5e9cb82d207f37b41d7da79ec6f9f6fdbbd896eddb490272166.
+  CITATION.cff passed validation against the official CFF 1.2.0 JSON schema.
+  Zenodo metadata parsed and checked for the author, ORCID, title, cc-by-4.0
+  license, publication upload type and preprint subtype. Deposit pending.
+  The paper uses CC BY 4.0. Verification code uses MIT.
+  Correspondence is a local draft in docs/author_email_draft.md.
+
+SHA-256 of the delivered artifacts
+b8545337f11affe1c609d6d3080faf1e5f9e37d9d26ae9a2c13a96d68a503718  paper/main.pdf
+8a4034eb9a1226c11017b0a0bf8a0d760949d66bf63f83425c383db33fb2fb8f  paper/main.tex
+c64c6ebc2892b52f9534cb89589a5589d196cc27ca120a875488d0c296d35227  paper/references.bib
+892bbf600815455a9eb4ba7649c2915697e9fd09731aecf2c0745d08e262dc87  scripts/verify.py
+6facf66bad6ae2bda0c167ab5fc64f09788a1a3943b0e5d75ef8590315bee913  scripts/results.txt
+9d7b467e93ab62037601ee9fc07c90b796af0cc132dab9226ad360f06052bd88  lean/HotellingDownsQueryComplexity.lean
+9e8ca821311fd06ca1d297975b9ad2d808b17e93343cb276e7fc72b83d667701  lean/verification.log

@@ -1,0 +1,29 @@
+{
+  "title": "Sharp Query Complexity and Voter-Supported Regret in the Hotelling-Downs Model",
+  "creators": [
+    {
+      "name": "Wang, Yuanhongde",
+      "orcid": "0009-0002-0915-1481"
+    }
+  ],
+  "description": "<p>A preprint on equilibrium existence from CDF and Cut queries and the exact worst-case regret of voter-supported profiles with one vacant voter site. The accompanying Python verifier and Lean certificates check finite examples and rational inequalities. The paper is licensed under CC BY 4.0 and the verification software under the MIT License.</p>",
+  "upload_type": "publication",
+  "publication_type": "preprint",
+  "access_right": "open",
+  "license": "cc-by-4.0",
+  "keywords": [
+    "Hotelling-Downs model",
+    "spatial competition",
+    "query complexity",
+    "pure Nash equilibrium",
+    "algorithmic game theory",
+    "cs.GT",
+    "cs.DS"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "https://arxiv.org/abs/2412.12523v2",
+      "relation": "references"
+    }
+  ]
+}

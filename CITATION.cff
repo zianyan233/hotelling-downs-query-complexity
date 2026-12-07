@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+type: software
+message: "For the mathematical results, please cite the preprint below. This record also identifies the accompanying verification software."
+title: "Sharp Query Complexity and Voter-Supported Regret in the Hotelling-Downs Model"
+authors:
+  - family-names: Wang
+    given-names: Yuanhongde
+    orcid: "https://orcid.org/0009-0002-0915-1481"
+license: MIT
+preferred-citation:
+  type: unpublished
+  title: "Sharp Query Complexity and Voter-Supported Regret in the Hotelling-Downs Model"
+  authors:
+    - family-names: Wang
+      given-names: Yuanhongde
+      orcid: "https://orcid.org/0009-0002-0915-1481"
+  year: 2026
+  month: 12
+  notes: "Preprint. Manuscript licensed under CC BY 4.0."

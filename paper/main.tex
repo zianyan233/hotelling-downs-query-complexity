@@ -1,0 +1,664 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype}
+\usepackage[hidelinks,pdfencoding=auto]{hyperref}
+\hypersetup{pdftitle={Sharp Query Complexity and Voter-Supported Regret in the Hotelling-Downs Model},
+  pdfauthor={Yuanhongde Wang},pdfsubject={Computer Science and Game Theory; Data Structures and Algorithms}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\cut}{\operatorname{Cut}}
+\newcommand{\yes}{\textnormal{\scshape Yes}}
+\newcommand{\no}{\textnormal{\scshape No}}
+\raggedbottom
+\title{Sharp Query Complexity and Voter-Supported Regret\\
+       in the Hotelling-Downs Model}
+\author{Yuanhongde Wang\thanks{Generative AI assisted in drafting the manuscript,
+  translating rational estimates into Lean, and preparing the verification files.
+  The proofs below give the general results. The accompanying Python program
+  checks finite instances exactly, and Lean checks the stated arithmetic lemmas.}\\[2pt]
+  \small\href{https://orcid.org/0009-0002-0915-1481}{ORCID 0009-0002-0915-1481}}
+\date{December 7, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+How much of the voter distribution must one learn to decide whether a
+Hotelling-Downs equilibrium exists? With four candidates who may co-locate,
+no finite adaptive procedure using cumulative-mass and Cut queries decides
+exact existence, even for continuous densities between $1/2$ and $3/2$.
+Distinguishing existence from the absence of an additive $\eps$-equilibrium
+takes $\Theta(1/\eps)$ queries, including for bounded-error randomized
+algorithms. The lower bound hides a profitable interior move while preserving
+all three quartiles. For any candidate count, $K$ quantile queries suffice to
+come within $4/K$ of minimum possible regret. For atomic voters we ask how
+much regret is forced by placing candidates at voter sites. With $m+1$ sites
+and $m\ge3$ distinct candidates, the best supported profile has worst-case
+regret exactly $1/(m+3)$. For $m\ge5$ the extremal
+electorate admits an unrestricted pure equilibrium. We also give a
+grid preserving every unilateral vote allocation and a polynomial bit-time
+algorithm for minimum atomic regret at fixed $m$.
+\end{abstract}
+
+\section{Introduction}
+
+Four candidates facing uniform voters can split into pairs at the first and
+third quartiles. Each candidate receives a quarter of the votes. A candidate
+who leaves her partner and moves between the two pairs still receives a
+quarter, wherever she stops. This indifference makes equilibrium existence
+sensitive to information that even exact quantile answers can miss. In one
+electorate below the three quartiles are unchanged, yet a move to $7/16$
+raises a candidate's share from $32/128$ to $33/128$. To obtain a query lower
+bound for approximation, one must also explain why moving all four candidates
+slightly cannot restore equilibrium.
+
+Bhaskar and Pyne study the computation of pure equilibria on a line. Their
+ACM EC 2026 paper gives a polynomial-time algorithm on a finite set of
+candidate positions, a pseudopolynomial-time algorithm for atomic voters and
+continuous positions, and a conditional approximation algorithm for bounded
+densities. Given $\eps>0$ and the existence of an $\eps$-equilibrium, their
+Theorem~7 computes a $4\eps$-equilibrium in time polynomial in $m,R,M/\eps$,
+where $M$ bounds the density \cite{bhaskarpyne26}. Their earlier
+work bounds the regret that spatial competition can force even when the
+voter distribution is known \cite{bhaskarpyne25}. We study the information
+needed to decide a promised equilibrium gap. A second question, suggested by
+their one-vacancy construction, concerns the loss from restricting the
+initial profile to voter sites while keeping deviations continuous.
+
+The pairing argument goes back to the literature on minimum differentiation.
+Eaton and Lipsey discuss the incentive to leave a quartile pair under a
+nonuniform electorate \cite{eatonlipsey}. Kephart and Friedman use the
+four-player uniform equilibrium as their experimental benchmark
+\cite{kephartfriedman}. Proposition~6 of Fournier's preprint states a
+quartile-midpoint criterion \cite{fournier}. The interior move above identifies
+an additional condition. Its quantitative version yields the oracle lower bound
+in Section~\ref{sec:four}. Section~\ref{sec:quantile} gives the matching
+query order for general electorates. Section~\ref{sec:atomic} determines the
+one-vacancy extremum, and Section~\ref{sec:discrete} gives finite
+representations of the atomic game.
+
+\paragraph{Locations, ties, and regret.}
+Voters have unit mass $\mu$ on $[0,R]$. A profile $S=(s_1,\ldots,s_m)$ lists
+labeled candidates. Each voter divides her mass equally among all candidates
+at minimum distance. Write $u_i(S)$ for candidate $i$'s share. Thus a site
+with $k$ candidates awards each $1/k$ of its interior mass, and a voter at
+a bisector with a neighboring site of multiplicity $h$ awards each tied
+candidate $1/(k+h)$ of her mass. In the co-location model every point of
+$[0,R]$ is a legal move. In the distinct-location model a player must avoid
+the remaining opponents, and, when a separation $\delta>0$ is prescribed,
+stay at least $\delta$ from each. A legal profile obeys the same constraints.
+Let $D_i(S_{-i})$ denote the legal moves. Define
+\begin{equation}\label{eq:regret}
+ r_\mu(S)=\max_i\ \sup_{z\in D_i(S_{-i})}
+       \bigl(u_i(z,S_{-i})-u_i(S)\bigr).
+\end{equation}
+Staying is legal. An exact pure Nash equilibrium has regret zero, and an
+additive $\eps$-equilibrium has regret at most $\eps$. The supremum includes
+one-sided limiting payoffs. We omit the subscript when the electorate is clear.
+
+\paragraph{Queries.}
+For nonatomic voters take $R=1$. The CDF query returns $F(z)=\mu([0,z])$.
+For $z,v\in[0,1]$, $\cut(z,v)$ returns a consistent $y\ge z$ satisfying
+$F(y)-F(z)=v$, or $1$ on failure, as in \cite[Section~4]{bhaskarpyne26}.
+Computation uses exact real arithmetic. We count oracle calls separately
+from the arithmetic performed on the answers. For atomic voters, bit bounds
+refer to binary encodings of the input rationals.
+
+\section{The four-candidate threshold}\label{sec:four}
+
+\begin{theorem}\label{thm:oracle}
+Allow co-location and assume that $f=F'$ is continuous with
+$1/2\le f\le3/2$ on $[0,1]$. Four is the smallest candidate count for which
+exact equilibrium existence cannot be decided by an algorithm terminating
+after finitely many CDF and Cut queries on every input. At four candidates
+the impossibility also holds for almost-surely terminating algorithms with
+per-input success probability at least $2/3$. For the promise
+\[
+ \yes:\ \exists S,\ r(S)=0,\qquad
+ \no:\ \forall S,\ r(S)>\eps ,
+\]
+the worst-case query complexity is $\Theta(1/\eps)$ as $\eps\downarrow0$,
+both deterministically and with error at most $1/3$.
+\end{theorem}
+
+\subsection{Stability and the exact criterion}
+
+\begin{lemma}\label{lem:stable}
+Let $a\le b\le c\le d$ be the sorted locations of an $\eps$-equilibrium and
+put $h=(b+c)/2$. Then $b-a,d-c\le4\eps$, and each of
+\[
+ F(a),\qquad F(h)-F(b),\qquad F(c)-F(h),\qquad 1-F(d)
+\]
+lies in $[1/4-15\eps,\,1/4+\eps]$. If the outer quartiles are $1/4$ and
+$3/4$, then $|b-1/4|,|c-3/4|\le34\eps$.
+\end{lemma}
+
+\begin{proof}
+If $a<b$, the candidate at $a$ receives $F((a+b)/2)$ and can earn arbitrarily
+close to $F(b)$ by moving up to $b$ from the left. The density floor bounds
+the gain below by $(b-a)/4$. Coincidence gives a zero gap. Reflection gives
+the other gap bound.
+
+An additional entrant can approach $a$ from the left or $d$ from the right.
+Inside $(b,c)$ she can approach either endpoint. The four limiting payoffs
+are exactly the four masses displayed above whenever the corresponding sides
+exist. Missing sides have zero mass. Withdraw an incumbent with the smallest
+payoff and let her make the entrant's move. Withdrawal weakly increases her
+share at every voter, and her old payoff was at most $1/4$. Thus each mass is
+at most $1/4+\eps$. The uncovered mass in $[a,b]\cup[c,d]$ is at most
+$(3/2)(8\eps)=12\eps$. Subtracting three upper bounds from the covered
+mass leaves at least $1/4-15\eps$ for the fourth. Finally, the density floor
+gives $|a-1/4|\le2|F(a)-1/4|\le30\eps$ when $F(1/4)=1/4$.
+Adding $b-a$ gives $34\eps$. Apply reflection at the right end.
+\end{proof}
+
+Write $x=F^{-1}(1/4)$ and $y=F^{-1}(3/4)$. The density floor makes these
+quantiles unique. At $\eps=0$, Lemma~\ref{lem:stable} forces the profile
+$(x,x,y,y)$ and $F((x+y)/2)=1/2$. Each player then earns $1/4$.
+After one withdrawal both sites remain occupied. Returning earns $1/4$,
+joining the opposite pair earns $1/6$, and moving to either exterior earns
+at most $1/4$. For a move to $z\in(x,y)$ the payoff is
+\begin{equation}\label{eq:window}
+ W(z)=F\bigl((z+y)/2\bigr)-F\bigl((z+x)/2\bigr).
+\end{equation}
+Consequently, equilibrium exists exactly when the midpoint condition holds
+and $W(z)\le1/4$ throughout $[x,y]$, using one-sided limits at the endpoints.
+Uniform voters satisfy both tests. With one candidate every profile is an
+equilibrium. With two, sharing the median works. With three at two or more
+sites some extreme candidate stands alone and gains strictly by moving
+inward. With all three together, approaching from the heavier side gives a
+limiting share of at least $1/2$, above $1/3$. This establishes the
+small-candidate part of Theorem~\ref{thm:oracle}.
+
+\subsection{A perturbation invisible at the quartiles}
+
+Divide $J=[5/16,3/8]$ into $N$ equal cells of width $w=1/(16N)$. In one
+cell $[\ell,\ell+w]$ put a continuous piecewise-linear density with the
+following values, and set $f=1$ outside. The last row records the signed
+area accumulated up to each knot.
+\[
+\begin{array}{c|ccccc}
+ (s-\ell)/w &0&1/4&1/2&3/4&1\\ \hline
+ f(s) &1&1/2&1&3/2&1\\
+ F(s)-s &0&-w/16&-w/8&-w/16&0
+\end{array}
+\]
+The two triangles have opposite areas. The CDF equals the identity outside
+the cell and falls short by $B=w/8$ at the cell midpoint $t$. All three
+uniform quartiles are preserved. Choose $z=2t-1/4$. This move lies in
+$[3/8,1/2]$, and its Voronoi boundaries against the quartile sites are
+$t$ and $t+1/4$. The right boundary lies outside $J$, so
+$W(z)=1/4+B$. At $N=1$ the boundaries are $11/32,19/32$, the move is
+$7/16$, and its payoff is $33/128$. This gives a counterexample to the
+sufficiency direction in \cite[Proposition~6, arXiv version]{fournier}.
+
+\begin{lemma}\label{lem:margin}
+If $34\eps<1/8$ and $B>52\eps$, every profile for the perturbed density
+has regret greater than $\eps$.
+\end{lemma}
+\begin{proof}
+In any putative $\eps$-equilibrium, Lemma~\ref{lem:stable} gives
+$b<z<c$. Against the full profile the entrant's boundaries are
+$(z+b)/2$ and $(z+c)/2$. Each differs from its value against the quartile
+pairs by at most $17\eps$. With density cap $3/2$ the entrant loses at most
+$51\eps$ in mass. A least-paid candidate can withdraw and play $z$,
+receiving at least $1/4+B-51\eps$. Her gain is at least $B-51\eps>\eps$.
+\end{proof}
+
+\subsection{What the transcript reveals}
+
+Run a deterministic algorithm on the uniform electorate. Mark the query
+point for each CDF call, and the start and returned endpoint for each Cut.
+A failed Cut can be marked using its sentinel. A cell whose interior avoids
+all marks can be perturbed without changing the transcript. For a CDF query
+its argument still has the uniform cumulative mass. For a successful Cut
+both endpoint CDF values agree with the uniform ones, and strict
+monotonicity makes its answer unique. For a failed Cut the remaining mass
+at the start is unchanged. These facts inductively preserve the next
+adaptive query and answer, even when an endpoint is shared by two cells.
+If a decider stops on uniform after $q$ calls, choose $N>2q$.
+An untouched cell gives the same decision for opposite exact answers.
+
+For the promise choose $N=\lfloor1/(8192\eps)\rfloor$ for sufficiently
+small $\eps$. Then $B=1/(128N)\ge64\eps$ and Lemma~\ref{lem:margin}
+applies. Uniform is a \yes\ instance and all $N$ alternatives are \no.
+For a randomized algorithm, draw a cell uniformly and use the same random
+coins for the uniform and perturbed runs. Conditional on the coins, at most
+$2q$ cells meet a mark in their interior in a uniform run of at most $q$
+queries. Hence the difference in the probabilities of a \yes\ output is at
+most $2q/N$. Correctness on every promised input requires a difference of
+at least $1/3$, so $q\ge N/6$. In the deterministic case one needs
+$2q\ge N$. For exact decision with almost-sure termination, pick $q$ so
+that the uniform run exceeds $q$ calls with probability less than $1/6$.
+Truncate the marking at $q$. The output difference is at most this tail
+probability plus $2q/N$, which is less than $1/3$ for $N>12q$.
+
+For the matching upper bound at four candidates use two Cuts to get $x,y$
+and one CDF call to test the midpoint. Answer \no\ on failure. Otherwise
+sample $W$ including endpoints with mesh spacing at most $\eps/(2M)$,
+where $M=3/2$. Its two moving boundaries give $|W(z)-W(z')|\le M|z-z'|$.
+Answer \no\ if a sample exceeds $1/4$. On \yes, the exact criterion rules
+out such a sample. On \no, even the paired profile has regret above $\eps$,
+so some interior payoff exceeds $1/4+\eps$ and a sample detects it.
+This uses $O(1/\eps)$ queries and arithmetic operations, completing the
+proof of Theorem~\ref{thm:oracle}.
+
+\begin{corollary}\label{cor:holder}
+If $|f(s)-f(t)|\le |s-t|^\alpha$ for a known $0<\alpha\le1$ in the same
+four-candidate class, the sharp promise-query order is
+$\Theta(\eps^{-1/(1+\alpha)})$, including under bounded-error randomization.
+At $\alpha=1$ it is $\Theta(1/\sqrt{\eps})$.
+\end{corollary}
+\begin{proof}
+The derivative of $W$ is half the difference of the densities at its two
+boundaries, and has H\"older constant at most $2^{-\alpha}$. At an interior
+maximum it vanishes. By integration a sample within distance $s$ loses at
+most $2^{-\alpha}s^{1+\alpha}/(1+\alpha)$. Include both endpoints and
+choose a mesh of spacing $c_\alpha\eps^{1/(1+\alpha)}$ making this loss
+at most $\eps/2$.
+
+For the converse, replace the density excursions of height $1/2$ by
+$A=w^\alpha/4$. The absolute slopes are at most $w^{\alpha-1}$, so a
+distance $s\le w$ gives a change at most $w^{\alpha-1}s\le s^\alpha$.
+For $s>w$ use the full oscillation $2A\le s^\alpha$. The CDF deficit is
+now $Aw/4=w^{1+\alpha}/16$. Choose
+$N=\lfloor(1024\eps)^{-1/(1+\alpha)}/16\rfloor$. For small $\eps$ this is
+positive and gives $B\ge64\eps$. The stability lemma and the transcript
+coupling apply with the same constants.
+\end{proof}
+
+\section{A quantile algorithm for any candidate count}\label{sec:quantile}
+
+\begin{theorem}\label{thm:quantile}
+For a nonatomic electorate on $[0,1]$, any number $m\ge1$ of candidates,
+and a nonempty legal profile space, $K\ge1$ Cut queries produce a profile
+$\widehat S$ satisfying
+\[
+ r_\mu(\widehat S)\le \inf_{S}r_\mu(S)+4/K .
+\]
+This holds with co-location, with distinct locations, or with prescribed
+positive separation. The computation after the queries uses
+$(m(K+1))^{O(m)}$ real-arithmetic operations. The query count is independent
+of $m$ and of any density cap.
+\end{theorem}
+
+\begin{proof}
+Put probability $1/K$ at each point
+$x_j=\cut(0,(j-1/2)/K)$, $1\le j\le K$, to form an atomic measure $\nu$.
+These probability levels are distinct and their points are strictly ordered.
+For any $a$, levels strictly below $F(a)$ occur to its left, and levels
+strictly above $F(a)$ occur to its right. If a level equals $F(a)$, its
+point can be on either side of $a$ or equal $a$, including when the CDF is
+flat there. The count to the left divided by $K$, with either convention
+at $a$, therefore differs from $F(a)$ by at most $1/(2K)$. Subtraction at
+the two ends gives
+\begin{equation}\label{eq:disc}
+ |\mu(I)-\nu(I)|\le1/K
+\end{equation}
+for any interval $I$, including singletons and all endpoint conventions.
+The bound is attained, for example, at a surrogate atom considered as a
+singleton.
+
+Fix a profile and a labeled candidate. Her share $\phi(s)$ at voter position
+$s$ is $1/k$ inside her site's cell if there are $k$ candidates at her
+site. At either shared boundary her share decreases to $1/(k+h)$, and
+outside the cell it is zero. Thus $\{s:\phi(s)>t\}$ is an interval or
+empty for $0\le t\le1$, also for an exterior cell. Integrating its mass
+over $t$ gives her payoff. By \eqref{eq:disc}, its error under $\nu$ is
+at most $1/K$. The same estimate applies after each legal unilateral move.
+Subtract payoffs and take suprema to obtain, uniformly in $S$,
+\begin{equation}\label{eq:regdisc}
+ |r_\mu(S)-r_\nu(S)|\le2/K .
+\end{equation}
+
+Minimize $r_\nu$ using the finite arrangement in
+Theorem~\ref{thm:bit} and its real-arithmetic version. For every competitor
+$S$, its minimizer $\widehat S$ satisfies
+\[
+ r_\mu(\widehat S)\le r_\nu(\widehat S)+2/K
+ \le r_\nu(S)+2/K\le r_\mu(S)+4/K .
+\]
+Taking the infimum proves the result even if $\mu$ has no minimizing
+profile. The arrangement uses only the $K$ returned points and public
+location constraints.
+\end{proof}
+
+For the promise decision, choose $K>4/\eps$ and compare the surrogate
+minimum to $\eps/2$. It is at most $2/K$ on \yes. On \no\ the true infimum
+is at least $\eps$, so the surrogate minimum is at least $\eps-2/K$.
+These bounds straddle $\eps/2$ strictly. Together with
+Theorem~\ref{thm:oracle} this yields the sharp worst-case query order for
+the co-location class with $m$ part of the input.
+
+\section{One vacant voter site}\label{sec:atomic}
+
+Let $p_0<\cdots<p_m$ have positive weights $w_0,\ldots,w_m$ summing to
+one. Candidates occupy distinct positions in $[0,R]$. If a separation is
+imposed, assume $0<\delta\le\min_{1\le j\le m}(p_j-p_{j-1})$.
+Let $S_j$ occupy every site except $p_j$. The best voter-supported regret
+is $r_V=\min_j r(S_j)$ with deviations throughout the legal interval.
+
+\begin{theorem}\label{thm:vacancy}
+For each $m\ge3$ the maximum of $r_V$ over one-vacancy instances is
+$1/(m+3)$. At equality the weights must be proportional to
+$(2,1,\ldots,1,2)$. For every $m\ge5$ the maximum is attained by an
+instance admitting an exact pure equilibrium with unrestricted locations.
+For $m=1,2$ the maximum of $r_V$ is zero.
+\end{theorem}
+
+\paragraph{Upper bound and equality weights.}
+Write $t=\min_i w_i$ and $r=r_V$. When the candidate at $p_i$ leaves
+$S_j$, all atoms except $p_i$ and $p_j$ still have an opponent at distance
+zero. A distinct mover can get mass only from those two. Her initial
+payoff was at least $w_i$. Hence $r(S_j)\le w_j$ and $r\le t$.
+When an endpoint $p_e$ is vacant, its neighbor already gets both atoms.
+Any other mover has an occupied site strictly between her old atom and
+$p_e$. She cannot obtain a positive share at both. Indeed, her weak
+Voronoi cell is an interval that excludes the intervening opponent's
+location. Thus $r(S_e)\le\max(0,w_e-t)$. If $r>0$ both endpoints weigh
+at least $r+t$, and each of the $m-1$ interior atoms weighs at least $r$.
+Consequently
+\[
+  1\ge 2(r+t)+(m-1)r=(m+1)r+2t\ge(m+3)r .
+\]
+A zero $r$ also satisfies the bound. Equality forces $r=t$, both endpoint
+inequalities tight, and every interior weight equal to $r$.
+
+\begin{proposition}\label{prop:reply}
+Write $\alpha_{ij}$ for the initial fraction of the vacant atom $p_j$
+won by the incumbent at $p_i$ in $S_j$, and $B_{ij}$ for her best
+achievable payoff after withdrawal. Then
+\[
+ r(S_j)=\max_{i\ne j}(B_{ij}-w_i-\alpha_{ij}w_j).
+\]
+For nonadjacent $i,j$, $B_{ij}=\max(w_i,w_j)$. For adjacent $i,j$ with
+$j$ an endpoint, $B_{ij}=w_i+w_j$. For adjacent $i,j$ with $j$ interior,
+write $g=|p_i-p_j|$, let $h$ be the gap from $p_j$ to its other neighbor,
+and let $b$ be the gap from $p_i$ to its other neighbor, with $b=\infty$
+if absent. Then
+\[
+ B_{ij}=
+ \begin{cases}
+ w_i+w_j,&g-h<b,\\
+ \max(w_i,w_j),&g-h\ge b .
+ \end{cases}
+\]
+\end{proposition}
+
+\begin{proof}
+In the nonadjacent case an intervening opponent separates the two atoms,
+and the mover can occupy either one. The neighbor of a vacant endpoint
+already receives both in full. In the remaining case, projecting any new
+location onto the segment between the two atoms weakly decreases both
+relevant distances. Every point of this segment is feasible since the
+nearest outside opponents are at least the minimum voter gap from it.
+Let $u\in[0,g]$ be displacement from $p_i$ toward $p_j$. At $p_i$ the
+nearest opponent is at distance $\min(b,g+h)$, and at $p_j$ the nearest
+is at distance $\min(h,g+b)$. Since $u,g-u\le g$, the respective conditions
+for strict wins reduce to $u<b$ and $u>g-h$. Some such $u$ exists precisely
+when $g-h<b$, since $h,b>0$. When the thresholds meet, their common point
+splits both atoms in half, paying at most the heavier single weight. When
+the thresholds are disjoint in the opposite order, at most one atom gives
+a positive share. Occupying either atom secures its weight, proving the
+formula including equality cases.
+\end{proof}
+
+\paragraph{Attainment.}
+Use raw endpoint weights two and interior weights one. Starting at zero,
+give consecutive voter sites alternating gaps $4,7,4,7,\ldots$.
+Normalize by $m+3$. At an interior vacancy the neighbor across the gap of
+seven receives none of the vacant atom. Moving $7/2$ toward it brings
+that candidate within $7/2<4$ of both atoms. Both are won outright, for a
+gain of one raw vote. The other neighbor of the mover, when present, is
+four from her old atom. The move also respects every $\delta\le4$.
+At a vacant endpoint an interior candidate other than its neighbor exists
+for $m\ge3$. She receives one vote and can take the two at the endpoint.
+The interior-vacancy bound $r(S_j)\le w_j$ and the endpoint bound above
+give an upper bound of one raw vote in each case. Every vacancy has exactly
+the asserted regret.
+
+For $m\ge5$, the first six voter sites are $0,4,11,15,22,26$.
+Replace the sites 11 and 15 by the single candidate at 13 and occupy all
+other sites. The candidate at 13 wins both displaced atoms, and every
+other atom has a guard at distance zero. If a guard leaves, the incumbent
+at 13 separates 11 and 15, so the guard cannot share in both. A strict
+gain requires positive shares both at her old atom and at one of 11 and
+15. For guards other than 4 and 22, an occupied guard intervenes. The
+guard from 4 can share her old atom only at $z\le8$ because of the guard at
+zero. Sharing either interior atom needs $z\ge9$ because of the candidate at
+13. For the guard from 22 the corresponding inequalities are $z\ge18$
+and $z\le17$, using the guard at 26. They exclude even tied gains.
+Thus the profile is an unrestricted pure equilibrium. For example, with
+five candidates this gives
+\[
+\begin{array}{c|rrrrrr}
+ \text{voter site}&0&4&11&15&22&26\\
+ \text{raw mass}&2&1&1&1&1&2\\ \hline
+ \text{winning location}&0&4&13&13&22&26
+\end{array}
+\]
+The five winning locations give zero regret while every supported profile
+has regret $1/8$.
+
+\paragraph{Small candidate counts.}
+One candidate wins all votes. For two candidates and any finite support
+of size at least two, choose a weighted median atom $p$, so each strict
+side of $p$ has mass at most $1/2$. Choose its neighboring atom $q$ on
+the heavier strict side (break a tie arbitrarily). Against $p$ a distinct
+candidate can win voters only on one side. The neighbor $q$ captures the
+whole heavier side. Against $q$, candidate $p$ captures the whole strict
+side of $q$ containing $p$, because $p,q$ are consecutive. Its mass is
+at least $1/2$ because it contains $p$ and the entire side of $p$ opposite $q$.
+No move on that same side can improve, and a move across $q$ can capture
+at most the remaining mass. The profile is feasible at the prescribed
+separation and is an equilibrium. This completes Theorem~\ref{thm:vacancy}.
+
+\paragraph{Relation to general support.}
+Bhaskar and Pyne give the lower-bound construction underlying the
+one-vacancy question \cite[Section~3.3 and Appendix~B.6]{bhaskarpyne26}.
+Their appendix proves a gain of at least one raw vote. Theorem~\ref{thm:vacancy}
+gives the matching universal upper bound, its equality weights, and the
+small-count qualification. On any finite support of at least $m$ sites
+the quantile benchmark is $1/(m+1)$ \cite{bhaskarpyne25,bhaskarpyne26}.
+To handle repeated atomic quantiles explicitly, occupy the first crossing
+atom for each level $j/(m+1)$, $1\le j\le m$, and fill the remaining slots
+with unused sites. Each open gap between occupied atoms and each exterior
+tail excluding its occupied endpoint has mass at most $1/(m+1)$. Any larger
+mass contains a crossing in that region. For a move preserving order, both
+cell boundaries move weakly in the same direction, so all newly won shares
+lie in a single adjacent gap or tail. After a move crossing an opponent the
+new cell lies inside a single original gap or tail beyond that opponent,
+with opponent atoms protected. This proves the benchmark under the same
+minimum-gap hypothesis. The exact worst case for arbitrary support sizes
+and the equilibrium-conditioned one-vacancy extremum at $m=3,4$ remain open
+in this analysis.
+
+\section{Finite representations for atomic voters}\label{sec:discrete}
+
+\subsection{A grid preserving every deviation}
+
+\begin{theorem}\label{thm:grid}
+Suppose $R$ and all voter coordinates are integral. With co-location or
+with mere distinctness, each labeled profile has a representative on the
+grid of denominator $m+1$ with identical incumbent payoffs and, for each
+mover, the same set of attainable vectors of per-atom vote shares. The grid
+contains a minimum-regret profile and an exact equilibrium whenever one
+exists. Against a grid profile every attainable response vector occurs on
+the grid of denominator $2(m+1)$.
+\end{theorem}
+
+\begin{proof}
+Write $s=k+v$ with $k=\lfloor s\rfloor$ and $0\le v<1$. Fold its
+fractional coordinate to $v$ for even $k$ and $1-v$ for odd $k$.
+List the distinct interior folded coordinates of the profile as
+$t_1<\cdots<t_e$. Since $e\le m$, there is an increasing piecewise-linear
+homeomorphism $g$ of $[0,1]$ fixing the endpoints and mapping each $t_j$
+to $j/(m+1)$. Extend it to the whole line by
+\[
+ H(k+v)=
+ \begin{cases}
+  k+g(v),& k\text{ even},\\
+  k+1-g(1-v),& k\text{ odd}.
+ \end{cases}
+\]
+The pieces agree at integers. The map is increasing, fixes every integer,
+is odd, and satisfies $H(s+2)=H(s)+2$. In particular
+$H(2p-s)=2p-H(s)$ at each voter site $p$. For $s<s'$, the voter at $p$
+strictly prefers $s$ precisely when $s'>2p-s$, with equality giving a tie.
+Applying $H$ preserves this comparison, candidate labels and coincidences.
+Since $H$ maps $[0,R]$ onto itself, taking a move $z$ to $H(z)$ gives a
+bijection of feasible moves preserving the complete share vector for that
+mover. Applying this also to the original profile proves the first claim.
+The representative profiles form a finite set.
+
+For each atom $p$, fix the mover's opponents and let $d$ be the least
+opponent distance from $p$. The mover wins inside $(p-d,p+d)$, shares
+at the two endpoints with the closest opponents, and loses elsewhere.
+With no opponents she always wins. For grid opponents, $p\pm d$ are
+grid points. Include domain endpoints and occupied sites in the event
+list to account for legality. Test every event and every midpoint between
+successive events. The comparisons are constant on each open interval,
+and all test points have denominator dividing $2(m+1)$.
+\end{proof}
+
+For arbitrary profiles the denominator $m+1$ is necessary for this
+order-preserving representation because $m$ distinct points in $(0,1)$ need
+$m$ distinct interior grid points. This counting argument leaves open a
+smaller denominator for equilibrium existence alone. The grid size is
+$O(mR)$, the same order as the search set of
+\cite[Theorems~3--5]{bhaskarpyne26}, whose equilibrium representatives
+use the common denominator $2^m$. The construction here preserves deviations
+and ties but can change positive separation distances. We next include
+these distances explicitly.
+
+\subsection{Bit complexity at fixed candidate count}
+
+\begin{theorem}\label{thm:bit}
+Given $n$ rational voter sites and weights, rational $R$, and either
+co-location, mere distinctness, or a rational minimum separation $\delta>0$,
+one can compute the exact minimum pure regret and a profile attaining it,
+or report infeasibility, in $(m(n+1))^{O(m)}\operatorname{poly}(L)$ bit
+operations, where $L$ is the binary input length. In particular this is
+polynomial bit time for each fixed $m$.
+\end{theorem}
+
+\begin{proof}
+Scale spatial quantities to integers by the least common multiple of the
+input denominators. Its bit length is at most the sum of their bit lengths.
+On the variables $x_1,\ldots,x_m$ form the affine functions
+\[
+ 0,\quad R,\quad x_i,\quad 2p-x_i\ (p\text{ a voter site}),\quad
+ x_i-\delta,\quad x_i+\delta ,
+\]
+using the last two only when a margin is prescribed. Form the arrangement
+of equalities between pairs of forms having nonconstant difference. It has
+$H_0=O((m(n+1))^2)$ hyperplanes and includes the box boundary. On a
+relatively open face the weak order of the forms is fixed. Against an
+opponent at $x_i$, comparison at atom $p$ is given by the sign of
+\[
+ (z-p)^2-(x_i-p)^2=(z-x_i)(z-(2p-x_i)).
+\]
+Testing each event value in $[0,R]$ and each intervening open interval
+therefore recovers every mover's vote allocations, including full tie
+multiplicities. The position and margin events decide feasibility, with
+equality allowed at distance $\delta$. Incumbent payoffs are evaluated at
+the original position events. The complete feasible response menus and
+regret thus depend only on the face.
+
+To sample all faces in the box, intersect every $m$ independent hyperplanes
+and keep each vertex $v$ in the box. For a common denominator $D$ of its
+coordinates, try the points
+\begin{equation}\label{eq:rank}
+ v+\frac{(k_1,\ldots,k_m)}{4(m+1)D},\qquad
+        k_i\in\{-m,\ldots,m\}.
+\end{equation}
+Filter by feasibility and compute regret by the event test. To prove
+coverage, take a vertex $v$ of the closure of any face in the box. Such a
+vertex exists by boundedness. If its active normals failed to span the ambient
+space, a short segment through $v$ orthogonal to them would contradict
+extremality. The enumeration therefore visits $v$. Let $d$ point from
+$v$ to a point in the relative interior of the face, taking $d=0$ for a
+vertex face. Rank the distinct positive magnitudes $|d_i|$ starting at one,
+giving each rank its original sign and setting $k_i=0$ at zero components.
+A comparison tight at $v$ has linear part $\pm d_i$, $\pm2d_i$ or
+$\pm d_i\pm d_j$. Signed ranking preserves each sign and each equality.
+Every slack comparison has absolute value at least $1/D$ at $v$ in the
+original integer-coefficient difference of forms. The perturbation changes
+it by at most $2m/(4(m+1)D)<1/D$. Thus one tested point lies in the face,
+also for lower-dimensional faces carrying ties.
+
+There are at most $H_0^m(2m+1)^m$ samples before filtering. Determinant
+bounds for the systems defining vertices give polynomial bit lengths since
+coefficients have magnitude at most two and constants have polynomial bit
+length. One may use the absolute determinant as a common denominator.
+Sorting the events, evaluating all tie shares and summing rational weights
+uses polynomially many bit operations per sample. The least value over the
+feasible samples is attained, and an empty list certifies infeasibility.
+\end{proof}
+
+For real-valued input the same enumeration uses exact real arithmetic.
+Replace $1/D$ in \eqref{eq:rank} by the minimum of one and the nonzero
+absolute slacks at the vertex, retaining one when all comparisons are tight.
+The sign proof still applies. This justifies the optimization over real Cut
+answers in Theorem~\ref{thm:quantile}. For rational atomic input the
+dependence on spatial span is through its encoding. Whether a polynomial
+bit bound holds for variable $m$ remains unresolved here.
+
+\section{Exact certificates}\label{sec:checks}
+
+The companion program \texttt{scripts/verify.py} uses integers and rational
+arithmetic. For atomic voters it constructs the deviation menus directly
+from opponent distances, feasibility boundaries, singleton events and
+interval midpoints. For each tested continuous profile it integrates the
+piecewise-linear density. In every gap between opponent sites the mover's
+payoff is piecewise quadratic, with a new piece when a Voronoi boundary
+crosses a density knot. The program evaluates both limiting endpoints of
+each piece, each interior quadratic maximum, and the actual payoff at
+co-location. This computes the supremum over continuous moves for each
+sampled profile.
+
+\paragraph{Density and quantile checks.}
+With 64 possible hidden cells, $w=1/1024$ and $\eps=1/524288$, the CDF
+deficit is $1/8192$. Exactly 52 cells preserve the tested transcript, which
+includes twelve Cuts. The paired entry payoff is $2049/8192$ and the
+all-profile margin calculation gives $B-51\eps=13/524288>\eps$.
+The script checks the modified deficits at $\alpha=1/2$ and $1$. For the
+single-cell construction it computes exact regret for all 210 four-candidate
+multisets from $\{0,1/4,11/32,7/16,1/2,3/4,1\}$. The paired profile has
+regret $1/128$ under that perturbation and zero under uniform voters. An
+eight-quantile example realizes interval discrepancy $1/8$ with all endpoint
+conventions included in the search.
+
+\paragraph{One vacancy.}
+For $m=2,3,4$, the program tests every gap string on $\{2,4,7\}$, every
+weight vector on $\{1,2,3\}$, and every vacancy with $\delta$ equal to the
+minimum gap. It compares the optima of the generated menus to
+Proposition~\ref{prop:reply}, checks the universal bound, and verifies the
+necessary equality weights. This gives 107,892 weighted profiles,
+421,362 individual best replies, and 16 extremal instances.
+For the alternating construction it separately checks every vacancy for
+$3\le m\le14$ and the off-support equilibria for $5\le m\le14$.
+
+\paragraph{Grid and bit checks.}
+For 3,630 mover/profile cases the script compares complete share-vector
+sets before and after folding and on the doubled response grid. Ties of
+multiplicity two, three and four occur. In the two-candidate example
+$R=4,\ \delta=1$, the vertex enumeration finds 81 vertices. Its samples
+give the same 393 weak orderings as an independent mesh of spacing $1/12$.
+At $R=10^{18}+3$, the enumeration produces 128 vertices and 2,776
+samples, including a verified equilibrium.
+
+\paragraph{Formal scope.}
+The Lean file checks the vacancy sum and normalization, the tied-payoff
+and off-support inequalities, interval and gain errors, and transfer from
+surrogate optimality to $4/K$. It also checks the density estimates leading
+to $34\eps$ and $51\eps$, the hidden-cell scales and the rational payoff
+witness. The geometric, measure and indistinguishability arguments are
+proved in Sections~\ref{sec:four}--\ref{sec:discrete}.
+The repository records the exact Python transcript and the axiom
+dependencies of all sixteen Lean lemmas.
+
+\bibliographystyle{plain}
+\bibliography{references}
+\end{document}
