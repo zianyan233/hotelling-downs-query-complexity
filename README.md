@@ -1,6 +1,6 @@
 # Sharp Query Complexity and Voter-Supported Regret in the Hotelling-Downs Model
 
-![Zenodo deposit pending](https://img.shields.io/badge/Zenodo-pending-lightgrey)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24940187.svg)](https://doi.org/10.5281/zenodo.24940187)
 
 Yuanhongde Wang · December 2026 · cs.GT / cs.DS · [ORCID 0009-0002-0915-1481](https://orcid.org/0009-0002-0915-1481)
 
